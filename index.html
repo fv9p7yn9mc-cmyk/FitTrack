@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitTrack v2.8 – Fitness-Tracker</title>
+  <meta name="theme-color" content="#f97316" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FitTrack" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+
+  <style>
+    :root {
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --accent-soft: #fff7ed;
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --text: #1c1917;
+      --muted: #78716c;
+      --border: #e7e5e4;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(28, 25, 23, 0.04);
+
+      /* Aktivitätsfarben */
+      --c-bike-short: #86efac;   /* Indoor Fahrrad 1-5 km (hellgrün) */
+      --c-bike-medium: #22c55e;  /* Indoor Fahrrad 5-10 km (grün) */
+      --c-bike-long: #15803d;    /* Indoor Fahrrad >10 km (dunkelgrün) */
+      --c-walk-short: #fef08a;   /* Gehen <1 km (hellgelb) */
+      --c-walk-medium: #facc15;  /* Gehen 1-2 km (gelb) */
+      --c-walk-long: #ca8a04;    /* Gehen >2 km (dunkelgelb) */
+      --c-hike-short: #c49a6c;   /* Wandern <5 km */
+      --c-hike-medium: #8c6239;  /* Wandern <10 km */
+      --c-strength: #f472b6;     /* Krafttrainingsübungen (rosa) */
+      --c-sick: #52525b;         /* Krank (dunkles grau) */
+      --c-none: #e4e4e7;         /* Keine Bewegung (hellgrau) */
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.28);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .version-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border: 1px solid #fed7aa;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .period-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .period-title {
+      font-size: 18px;
+      font-weight: 700;
+      min-width: 220px;
+      text-align: center;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { border-color: #d6d3d1; background: #f5f5f4; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    .btn-danger {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-bottom: 18px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      flex-shrink: 0;
+    }
+
+    .week-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 20px; font-weight: 700; margin-top: 2px; }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 860px) {
+      .week-grid { grid-template-columns: 1fr; }
+    }
+
+    .day-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 165px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .day-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .day-card.today { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+    .day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .day-head span.sub { color: var(--muted); font-weight: 500; font-size: 12px; }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 999px;
+      color: #18181b;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .badge.dark-text { color: #ffffff; }
+
+    .note-preview {
+      margin-top: auto;
+      font-size: 12px;
+      color: var(--muted);
+      background: #f5f5f4;
+      padding: 6px 8px;
+      border-radius: 8px;
+      word-break: break-word;
+    }
+
+    .month-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .month-cell {
+      min-height: 98px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      background: var(--surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .month-cell.outside { opacity: 0.42; }
+    .month-cell.today { border-color: var(--accent); background: var(--accent-soft); }
+    .month-cell:hover { border-color: var(--accent); }
+
+    .year-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .year-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .month-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface);
+    }
+
+    .month-box h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+
+    .heatmap-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .hm-cell {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      background: #f5f5f4;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+    }
+
+    .hm-cell.empty-slot {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .hm-split {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hm-seg {
+      flex: 1;
+      width: 100%;
+    }
+
+    .challenges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .challenge-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #e7e5e4;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(22px, 1fr));
+      gap: 4px;
+    }
+
+    .mini-day {
+      aspect-ratio: 1;
+      border-radius: 5px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      background: #f5f5f4;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    }
+
+    .activity-group { margin-bottom: 14px; }
+    .activity-group-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .activity-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .activity-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      cursor: pointer;
+      background: var(--surface);
+    }
+
+    .activity-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    textarea, input, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 14px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .form-row { margin-bottom: 12px; }
+    .form-row label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    footer {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1c1917;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">F</div>
+        <div>
+          <h1>FitTrack <span class="version-badge">v2.8</span></h1>
+          <p>Monats-, Wochen- &amp; Jahresübersicht + Challenges</p>
+        </div>
+      </div>
+      <nav class="nav-tabs" aria-label="Ansichten">
+        <button class="nav-tab" data-view="week">Woche</button>
+        <button class="nav-tab active" data-view="month">Monat</button>
+        <button class="nav-tab" data-view="year">Jahr</button>
+        <button class="nav-tab" data-view="challenges">Challenges</button>
+      </nav>
+    </header>
+
+    <div class="legend" id="legend"></div>
+    <main id="viewContainer"></main>
+
+    <footer>
+      <div>FitTrack <strong>v2.8</strong> · Lokal gespeichert im Browser</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn" id="exportBtn">JSON Export</button>
+        <label class="btn" style="cursor:pointer;">
+          JSON Import
+          <input type="file" id="importInput" accept=".json,application/json,text/plain,*/*" hidden />
+        </label>
+        <button class="btn btn-danger" id="resetBtn">Zurücksetzen</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Tages-Modal -->
+  <div class="modal-backdrop" id="dayModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 id="dayModalTitle" style="margin:0; font-size:18px;">Tag bearbeiten</h2>
+        <button class="btn" id="closeDayModal">✕</button>
+      </div>
+      <div id="dayActivityGroups"></div>
+      <div class="form-row">
+        <label for="dayNoteInput">Notiz</label>
+        <textarea id="dayNoteInput" rows="3" placeholder="Optionale Notiz zum Tag..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="cancelDayModal">Abbrechen</button>
+        <button class="btn btn-primary" id="saveDayModal">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Challenge-Modal -->
+  <div class="modal-backdrop" id="challengeModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="margin:0; font-size:18px;">Neue Challenge</h2>
+        <button class="btn" id="closeChallengeModal">✕</button>
+      </div>
+      <div class="form-row">
+        <label for="chTitle">Titel</label>
+        <input id="chTitle" type="text" placeholder="z. B. 14 Tage aktiv" />
+      </div>
+      <div class="form-row">
+        <label for="chDuration">Dauer (Tage)</label>
+        <input id="chDuration" type="number" min="1" max="365" value="14" />
+      </div>
+      <div class="form-row">
+        <label for="chStart">Startdatum</label>
+        <input id="chStart" type="date" />
+      </div>
+      <div class="form-row">
+        <label for="chTarget">Ziel-Tage (optional)</label>
+        <input id="chTarget" type="number" min="1" max="365" placeholder="Standard = Dauer" />
+      </div>
+      <div class="form-row">
+        <label for="chCategory">Ziel-Kategorie</label>
+        <select id="chCategory"></select>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="cancelChallengeModal">Abbrechen</button>
+        <button class="btn btn-primary" id="saveChallengeModal">Challenge erstellen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const APP_VERSION = 'v2.8';
+    const STORAGE_ENTRIES = 'fittrack_entries_v1';
+    const STORAGE_CHALLENGES = 'fittrack_challenges_v1';
+
+    const CATEGORIES = [
+      { id: 'bike_short',   label: '1–5 km',   group: 'Indoor Fahrrad',        color: 'var(--c-bike-short)',  dark: false },
+      { id: 'bike_medium',  label: '5–10 km',  group: 'Indoor Fahrrad',        color: 'var(--c-bike-medium)', dark: true },
+      { id: 'bike_long',    label: '> 10 km',  group: 'Indoor Fahrrad',        color: 'var(--c-bike-long)',   dark: true },
+      { id: 'walk_short',   label: '< 1 km',   group: 'Gehen',                 color: 'var(--c-walk-short)',  dark: false },
+      { id: 'walk_medium',  label: '1–2 km',   group: 'Gehen',                 color: 'var(--c-walk-medium)', dark: false },
+      { id: 'walk_long',    label: '> 2 km',   group: 'Gehen',                 color: 'var(--c-walk-long)',   dark: true },
+      { id: 'hike_short',   label: '< 5 km',   group: 'Wandern',               color: 'var(--c-hike-short)',  dark: true },
+      { id: 'hike_medium',  label: '< 10 km',  group: 'Wandern',               color: 'var(--c-hike-medium)', dark: true },
+      { id: 'strength',     label: 'Krafttrainingsübungen', group: 'Krafttrainingsübungen', color: 'var(--c-strength)', dark: true },
+      { id: 'sick',         label: 'Krank',    group: 'Krank',                 color: 'var(--c-sick)',        dark: true },
+      { id: 'none',         label: 'Keine Bewegung', group: 'Keine Bewegung',  color: 'var(--c-none)',        dark: false }
+    ];
+
+    const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+
+    const FILTER_OPTIONS = [
+      { id: 'all',           label: 'Alle' },
+      { id: 'group:bike',    label: 'Indoor Fahrrad' },
+      { id: 'group:walk',    label: 'Gehen' },
+      { id: 'group:hike',    label: 'Wandern' },
+      { id: 'strength',      label: 'Krafttrainingsübungen' },
+      { id: 'sick',          label: 'Krank' },
+      { id: 'none',          label: 'Keine Bewegung' }
+    ];
+
+    function migrateActivityId(id) {
+      if (id === 'walk') return 'walk_medium';
+      if (id === 'hike_long') return 'hike_medium';
+      return id;
+    }
+
+    function loadEntries() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_ENTRIES) || '{}');
+        const cleaned = {};
+        for (const [dateKey, val] of Object.entries(raw)) {
+          const activities = Array.isArray(val.activities)
+            ? [...new Set(val.activities.map(migrateActivityId).filter(id => CATEGORY_MAP[id]))]
+            : [];
+          cleaned[dateKey] = { activities, note: val.note || '' };
+        }
+        return cleaned;
+      } catch {
+        return {};
+      }
+    }
+
+    function loadChallenges() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_CHALLENGES) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    const state = {
+      view: 'month',
+      anchorDate: new Date(),
+      yearFilter: 'all',
+      entries: loadEntries(),
+      challenges: loadChallenges(),
+      editingDate: null,
+      draftActivities: []
+    };
+
+    function saveEntries() {
+      localStorage.setItem(STORAGE_ENTRIES, JSON.stringify(state.entries));
+    }
+
+    function saveChallenges() {
+      localStorage.setItem(STORAGE_CHALLENGES, JSON.stringify(state.challenges));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function toKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function fromKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function matchesFilter(activityId, filter) {
+      if (filter === 'all') return true;
+      if (filter === 'group:bike') return activityId.startsWith('bike_');
+      if (filter === 'group:walk') return activityId.startsWith('walk_');
+      if (filter === 'group:hike') return activityId.startsWith('hike_');
+      return activityId === filter;
+    }
+
+    function getISOWeek(date) {
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function getMonday(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = (d.getDay() + 6) % 7;
+      d.setDate(d.getDate() - day);
+      return d;
+    }
+
+    function renderLegend() {
+      const el = document.getElementById('legend');
+      el.innerHTML = CATEGORIES.map(c => `
+        <span class="legend-item">
+          <span class="swatch" style="background:${c.color}"></span>
+          <span>${c.group === c.label ? c.label : `${c.group}: ${c.label}`}</span>
+        </span>
+      `).join('');
+    }
+
+    function render() {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === state.view);
+      });
+      const container = document.getElementById('viewContainer');
+      if (state.view === 'week') renderWeek(container);
+      else if (state.view === 'month') renderMonth(container);
+      else if (state.view === 'year') renderYear(container);
+      else renderChallenges(container);
+    }
+
+    function renderWeek(container) {
+      const monday = getMonday(state.anchorDate);
+      const days = Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        return d;
+      });
+      const todayKey = toKey(new Date());
+      const kw = getISOWeek(monday);
+
+      let activeDays = 0;
+      const counts = {};
+      days.forEach(d => {
+        const acts = (state.entries[toKey(d)]?.activities || []);
+        if (acts.some(a => a !== 'none' && a !== 'sick')) activeDays++;
+        acts.forEach(a => { counts[a] = (counts[a] || 0) + 1; });
+      });
+
+      const topEntries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+
+      container.innerHTML = `
+        <div class="toolbar">
+          <div class="period-nav">
+            <button class="btn" id="prevPeriod">←</button>
+            <div class="period-title">KW ${kw} · ${monday.toLocaleDateString('de-DE', { day: '2-digit', month: 'short' })} – ${days[6].toLocaleDateString('de-DE', { day: '2-digit', month: 'short', year: 'numeric' })}</div>
+            <button class="btn" id="nextPeriod">→</button>
+          </div>
+          <button class="btn" id="todayBtn">Heute</button>
+        </div>
+        <div class="week-stats">
+          <div class="stat-box"><div class="stat-label">Aktive Tage</div><div class="stat-value">${activeDays} / 7</div></div>
+          ${topEntries.map(([id, cnt]) => {
+            const cat = CATEGORY_MAP[id];
+            return `<div class="stat-box"><div class="stat-label">${cat.group === cat.label ? cat.label : `${cat.group} (${cat.label})`}</div><div class="stat-value">${cnt}×</div></div>`;
+          }).join('')}
+        </div>
+        <div class="week-grid">
+          ${days.map(d => {
+            const key = toKey(d);
+            const entry = state.entries[key] || { activities: [], note: '' };
+            return `
+              <div class="day-card ${key === todayKey ? 'today' : ''}" data-date="${key}">
+                <div class="day-head">
+                  <span>${d.toLocaleDateString('de-DE', { weekday: 'short' })}</span>
+                  <span class="sub">${d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}</span>
+                </div>
+                <div class="badges">
+                  ${entry.activities.map(id => {
+                    const c = CATEGORY_MAP[id];
+                    return `<span class="badge ${c.dark ? 'dark-text' : ''}" style="background:${c.color}">${c.label}</span>`;
+                  }).join('')}
+                </div>
+                ${entry.note ? `<div class="note-preview">${entry.note}</div>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      document.getElementById('prevPeriod').onclick = () => { state.anchorDate.setDate(state.anchorDate.getDate() - 7); render(); };
+      document.getElementById('nextPeriod').onclick = () => { state.anchorDate.setDate(state.anchorDate.getDate() + 7); render(); };
+      document.getElementById('todayBtn').onclick = () => { state.anchorDate = new Date(); render(); };
+      container.querySelectorAll('.day-card').forEach(el => {
+        el.onclick = () => openDayModal(el.dataset.date);
+      });
+    }
+
+    function renderMonth(container) {
+      const year = state.anchorDate.getFullYear();
+      const month = state.anchorDate.getMonth();
+      const first = new Date(year, month, 1);
+      const startOffset = (first.getDay() + 6) % 7;
+      const gridStart = new Date(year, month, 1 - startOffset);
+      const todayKey = toKey(new Date());
+
+      const cells = Array.from({ length: 42 }, (_, i) => {
+        const d = new Date(gridStart);
+        d.setDate(gridStart.getDate() + i);
+        const key = toKey(d);
+        const entry = state.entries[key] || { activities: [], note: '' };
+        return { d, key, entry, outside: d.getMonth() !== month };
+      });
+
+      container.innerHTML = `
+        <div class="toolbar">
+          <div class="period-nav">
+            <button class="btn" id="prevPeriod">←</button>
+            <div class="period-title">${first.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })}</div>
+            <button class="btn" id="nextPeriod">→</button>
+          </div>
+          <button class="btn" id="todayBtn">Heute</button>
+        </div>
+        <div class="card">
+          <div class="month-weekdays">
+            <div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div>
+          </div>
+          <div class="month-grid">
+            ${cells.map(({ d, key, entry, outside }) => `
+              <div class="month-cell ${outside ? 'outside' : ''} ${key === todayKey ? 'today' : ''}" data-date="${key}">
+                <div class="day-head"><span>${d.getDate()}</span>${entry.note ? '<span class="sub">📝</span>' : ''}</div>
+                <div class="badges">
+                  ${entry.activities.map(id => {
+                    const c = CATEGORY_MAP[id];
+                    return `<span class="badge ${c.dark ? 'dark-text' : ''}" style="background:${c.color}">${c.label}</span>`;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('prevPeriod').onclick = () => { state.anchorDate = new Date(year, month - 1, 1); render(); };
+      document.getElementById('nextPeriod').onclick = () => { state.anchorDate = new Date(year, month + 1, 1); render(); };
+      document.getElementById('todayBtn').onclick = () => { state.anchorDate = new Date(); render(); };
+      container.querySelectorAll('.month-cell').forEach(el => {
+        el.onclick = () => openDayModal(el.dataset.date);
+      });
+    }
+
+    function renderYear(container) {
+      const year = state.anchorDate.getFullYear();
+      const filter = state.yearFilter;
+
+      container.innerHTML = `
+        <div class="toolbar">
+          <div class="period-nav">
+            <button class="btn" id="prevPeriod">←</button>
+            <div class="period-title">${year}</div>
+            <button class="btn" id="nextPeriod">→</button>
+          </div>
+          <button class="btn" id="todayBtn">Dieses Jahr</button>
+        </div>
+        <div class="year-controls">
+          ${FILTER_OPTIONS.map(f => `
+            <button class="filter-chip ${filter === f.id ? 'active' : ''}" data-filter="${f.id}">${f.label}</button>
+          `).join('')}
+        </div>
+        <div class="year-grid">
+          ${Array.from({ length: 12 }, (_, m) => {
+            const first = new Date(year, m, 1);
+            const daysInMonth = new Date(year, m + 1, 0).getDate();
+            const offset = (first.getDay() + 6) % 7;
+
+            const cells = [];
+            for (let i = 0; i < offset; i++) cells.push('<div class="hm-cell empty-slot"></div>');
+
+            for (let day = 1; day <= daysInMonth; day++) {
+              const key = `${year}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+              const acts = (state.entries[key]?.activities || []).filter(id => matchesFilter(id, filter));
+
+              let inner = '';
+              if (filter === 'all') {
+                const segs = acts.slice(0, 3);
+                if (segs.length === 1) {
+                  inner = `<div class="hm-seg" style="background:${CATEGORY_MAP[segs[0]].color}"></div>`;
+                } else if (segs.length >= 2) {
+                  inner = `<div class="hm-split">${segs.map(id => `<div class="hm-seg" style="background:${CATEGORY_MAP[id].color}"></div>`).join('')}</div>`;
+                }
+              } else if (acts.length > 0) {
+                inner = `<div class="hm-seg" style="background:${CATEGORY_MAP[acts[0]].color}"></div>`;
+              }
+
+              cells.push(`<button class="hm-cell" data-date="${key}" title="${key}">${inner}</button>`);
+            }
+
+            return `
+              <div class="month-box">
+                <h3>${first.toLocaleDateString('de-DE', { month: 'long' })}</h3>
+                <div class="heatmap-days">${cells.join('')}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      document.getElementById('prevPeriod').onclick = () => { state.anchorDate = new Date(year - 1, 0, 1); render(); };
+      document.getElementById('nextPeriod').onclick = () => { state.anchorDate = new Date(year + 1, 0, 1); render(); };
+      document.getElementById('todayBtn').onclick = () => { state.anchorDate = new Date(); render(); };
+      container.querySelectorAll('.filter-chip').forEach(btn => {
+        btn.onclick = () => { state.yearFilter = btn.dataset.filter; render(); };
+      });
+      container.querySelectorAll('.hm-cell[data-date]').forEach(el => {
+        el.onclick = () => openDayModal(el.dataset.date);
+      });
+    }
+
+    function renderChallenges(container) {
+      container.innerHTML = `
+        <div class="toolbar">
+          <div class="period-title" style="text-align:left;">Meine Challenges</div>
+          <button class="btn btn-primary" id="openChallengeBtn">+ Neue Challenge</button>
+        </div>
+        <div class="challenges-grid">
+          ${state.challenges.length === 0 ? '<div class="card">Noch keine Challenges angelegt.</div>' : state.challenges.map((ch, idx) => {
+            const start = fromKey(ch.startDate);
+            const target = ch.targetDays || ch.duration;
+            let done = 0;
+            const mini = Array.from({ length: ch.duration }, (_, i) => {
+              const d = new Date(start);
+              d.setDate(start.getDate() + i);
+              const key = toKey(d);
+              const acts = state.entries[key]?.activities || [];
+              const matched = ch.category === 'any'
+                ? acts.some(a => a !== 'none' && a !== 'sick')
+                : acts.some(a => matchesFilter(a, ch.category));
+              if (matched) done++;
+              const color = matched ? (CATEGORY_MAP[acts.find(a => ch.category === 'any' ? a !== 'none' && a !== 'sick' : matchesFilter(a, ch.category))]?.color || 'var(--accent)') : '';
+              return `<button class="mini-day" data-date="${key}" style="${matched ? `background:${color}` : ''}">${i + 1}</button>`;
+            });
+            const pct = Math.min(100, Math.round((done / target) * 100));
+            return `
+              <div class="challenge-card">
+                <div style="display:flex; justify-content:space-between; align-items:start; gap:8px;">
+                  <div>
+                    <strong>${ch.title}</strong>
+                    <div style="font-size:12px; color:var(--muted);">Start: ${ch.startDate} · ${ch.duration} Tage</div>
+                  </div>
+                  <button class="btn btn-danger" data-del="${idx}">Löschen</button>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+                <div style="font-size:12px; font-weight:600;">${done} / ${target} Tage (${pct}%)</div>
+                <div class="mini-grid">${mini.join('')}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      document.getElementById('openChallengeBtn').onclick = openChallengeModal;
+      container.querySelectorAll('[data-del]').forEach(btn => {
+        btn.onclick = () => {
+          state.challenges.splice(Number(btn.dataset.del), 1);
+          saveChallenges();
+          render();
+          showToast('Challenge gelöscht');
+        };
+      });
+      container.querySelectorAll('.mini-day').forEach(btn => {
+        btn.onclick = () => openDayModal(btn.dataset.date);
+      });
+    }
+
+    function openDayModal(dateKey) {
+      state.editingDate = dateKey;
+      const entry = state.entries[dateKey] || { activities: [], note: '' };
+      state.draftActivities = [...entry.activities];
+      document.getElementById('dayModalTitle').textContent = `Tag: ${dateKey}`;
+      document.getElementById('dayNoteInput').value = entry.note || '';
+
+      const groups = [...new Set(CATEGORIES.map(c => c.group))];
+      document.getElementById('dayActivityGroups').innerHTML = groups.map(group => `
+        <div class="activity-group">
+          <div class="activity-group-title">${group}</div>
+          <div class="activity-options">
+            ${CATEGORIES.filter(c => c.group === group).map(c => `
+              <button type="button" class="activity-option ${state.draftActivities.includes(c.id) ? 'selected' : ''}" data-id="${c.id}">
+                <span class="swatch" style="background:${c.color}"></span>
+                <span>${c.label}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.activity-option').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.id;
+          if (state.draftActivities.includes(id)) {
+            state.draftActivities = state.draftActivities.filter(x => x !== id);
+          } else {
+            state.draftActivities.push(id);
+          }
+          btn.classList.toggle('selected');
+        };
+      });
+
+      document.getElementById('dayModal').classList.add('open');
+    }
+
+    function closeDayModal() {
+      document.getElementById('dayModal').classList.remove('open');
+    }
+
+    document.getElementById('closeDayModal').onclick = closeDayModal;
+    document.getElementById('cancelDayModal').onclick = closeDayModal;
+    document.getElementById('saveDayModal').onclick = () => {
+      const note = document.getElementById('dayNoteInput').value.trim();
+      if (state.draftActivities.length === 0 && !note) {
+        delete state.entries[state.editingDate];
+      } else {
+        state.entries[state.editingDate] = { activities: [...state.draftActivities], note };
+      }
+      saveEntries();
+      closeDayModal();
+      render();
+      showToast('Gespeichert');
+    };
+
+    function openChallengeModal() {
+      document.getElementById('chTitle').value = '';
+      document.getElementById('chDuration').value = '14';
+      document.getElementById('chStart').value = toKey(new Date());
+      document.getElementById('chTarget').value = '';
+      document.getElementById('chCategory').innerHTML = `
+        <option value="any">Beliebige Aktivität</option>
+        <option value="group:bike">Indoor Fahrrad (alle)</option>
+        <option value="group:walk">Gehen (alle)</option>
+        <option value="group:hike">Wandern (alle)</option>
+        <option value="strength">Krafttrainingsübungen</option>
+      `;
+      document.getElementById('challengeModal').classList.add('open');
+    }
+
+    function closeChallengeModal() {
+      document.getElementById('challengeModal').classList.remove('open');
+    }
+
+    document.getElementById('closeChallengeModal').onclick = closeChallengeModal;
+    document.getElementById('cancelChallengeModal').onclick = closeChallengeModal;
+    document.getElementById('saveChallengeModal').onclick = () => {
+      const title = document.getElementById('chTitle').value.trim() || 'Challenge';
+      const duration = Math.max(1, Number(document.getElementById('chDuration').value) || 7);
+      const startDate = document.getElementById('chStart').value || toKey(new Date());
+      const targetDays = Number(document.getElementById('chTarget').value) || duration;
+      const category = document.getElementById('chCategory').value;
+      state.challenges.push({ title, duration, startDate, targetDays, category });
+      saveChallenges();
+      closeChallengeModal();
+      render();
+      showToast('Challenge erstellt');
+    };
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.onclick = () => { state.view = btn.dataset.view; render(); };
+    });
+
+    document.getElementById('exportBtn').onclick = () => {
+      const payload = {
+        version: APP_VERSION,
+        exportedAt: new Date().toISOString(),
+        entries: state.entries,
+        challenges: state.challenges
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fittrack-${APP_VERSION}-${toKey(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Export (${APP_VERSION}) gestartet`);
+    };
+
+    document.getElementById('importInput').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (data.entries && typeof data.entries === 'object') {
+          localStorage.setItem(STORAGE_ENTRIES, JSON.stringify(data.entries));
+          state.entries = loadEntries();
+        }
+        if (Array.isArray(data.challenges)) {
+          state.challenges = data.challenges;
+          saveChallenges();
+        }
+        render();
+        showToast('Import erfolgreich');
+      } catch {
+        showToast('Ungültige JSON-Datei');
+      }
+      e.target.value = '';
+    };
+
+    document.getElementById('resetBtn').onclick = () => {
+      if (!confirm('Alle Einträge und Challenges unwiderruflich löschen?')) return;
+      state.entries = {};
+      state.challenges = [];
+      saveEntries();
+      saveChallenges();
+      render();
+      showToast('Daten zurückgesetzt');
+    };
+
+    renderLegend();
+    render();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
